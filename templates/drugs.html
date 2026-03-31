@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}药品管理 - 药品销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">药品信息管理</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('drugs.add_drug') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 添加药品
+        </a>
+    </div>
+</div>
+
+<div class="card border-danger mb-4">
+    <div class="card-header bg-danger text-white">
+        <i class="fas fa-exclamation-triangle"></i> 已过期药品
+    </div>
+    <div class="card-body">
+        {% set drugs = expired_drugs %}
+        {% if drugs %}
+            {% include 'drug_table.html' with context %}
+        {% else %}
+            <div class="text-muted">暂无已过期药品</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-warning mb-4">
+    <div class="card-header bg-warning text-dark">
+        <i class="fas fa-clock"></i> 即将过期药品（30天内）
+    </div>
+    <div class="card-body">
+        {% set drugs = soon_expired_drugs %}
+        {% if drugs %}
+            {% include 'drug_table.html' with context %}
+        {% else %}
+            <div class="text-muted">暂无即将过期药品</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-success mb-4">
+    <div class="card-header bg-success text-white">
+        <i class="fas fa-check-circle"></i> 正常药品
+    </div>
+    <div class="card-body">
+        {% set drugs = normal_drugs %}
+        {% if drugs %}
+            {% include 'drug_table.html' with context %}
+        {% else %}
+            <div class="text-muted">暂无正常药品</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-2">
+    <span class="badge bg-danger">红色：已过期</span>
+    <span class="badge bg-warning text-dark">黄色：即将过期或库存预警</span>
+</div>
+{% endblock %} 

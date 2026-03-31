@@ -1,0 +1,75 @@
+<style>
+.drug-table th, .drug-table td {
+    text-align: center;
+    vertical-align: middle;
+}
+.drug-table th {
+    background: #f5f5f5;
+    font-weight: bold;
+}
+.drug-table {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    overflow: hidden;
+}
+.drug-table tbody tr:nth-child(even) {
+    background: #f9f9f9;
+}
+.drug-table .btn {
+    margin: 2px 0;
+}
+</style>
+<table class="table table-bordered table-hover drug-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>名称</th>
+            <th>类别</th>
+            <th>规格</th>
+            <th>生产厂家</th>
+            <th>批号</th>
+            <th>有效期</th>
+            <th>生产日期</th>
+            <th>保质期（月）</th>
+            <th>库存</th>
+            <th>预警阈值</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for drug in drugs %}
+        {% set expired = drug.expiry_date and drug.expiry_date < today %}
+        {% set soon_expired = drug.expiry_date and not expired and (drug.expiry_date - today).days <= soon_days %}
+        <tr
+            {% if expired %}class="table-danger"
+            {% elif soon_expired %}class="table-warning"
+            {% elif drug.stock is not none and drug.min_stock is not none and drug.stock < drug.min_stock %}class="table-warning"
+            {% endif %}
+        >
+            <td>{{ drug.id }}</td>
+            <td>{{ drug.name }}</td>
+            <td>{{ drug.category or '' }}</td>
+            <td>{{ drug.specification or '' }}</td>
+            <td>{{ drug.manufacturer or '' }}</td>
+            <td>{{ drug.batch_number or '' }}</td>
+            <td>{{ drug.expiry_date or '' }}</td>
+            <td>{{ drug.production_date or '' }}</td>
+            <td>{{ drug.shelf_life_months or '' }}</td>
+            <td>
+                {{ drug.stock }}
+                {% if drug.stock is not none and drug.min_stock is not none and drug.stock < drug.min_stock %}
+                    <span class="text-danger ms-1" title="库存低于预警阈值"><i class="fas fa-exclamation-triangle"></i></span>
+                {% endif %}
+            </td>
+            <td>{{ drug.min_stock }}</td>
+            <td>
+                <a href="{{ url_for('drugs.edit_drug', drug_id=drug.id) }}" class="btn btn-sm btn-info">编辑</a>
+                <form action="{{ url_for('drugs.delete_drug', drug_id=drug.id) }}" method="post" style="display:inline;" onsubmit="return confirm('确定要删除该药品吗？');">
+                    <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                </form>
+                <a href="{{ url_for('drugs.inventory_drug', drug_id=drug.id) }}" class="btn btn-sm btn-success ms-1">入库/出库</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table> 

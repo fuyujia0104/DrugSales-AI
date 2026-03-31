@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>AI进货建议</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr>
+        <th>药品编码</th>
+        <th>药品名称</th>
+        <th>最近30天销售量</th>
+        <th>当前库存</th>
+        <th>建议进货量</th>
+    </tr>
+    {% for s in suggestions %}
+    <tr>
+        <td>{{ s.product_code }}</td>
+        <td>{{ s.product_name }}</td>
+        <td>{{ s.sold_last_30_days }}</td>
+        <td>{{ s.current_stock }}</td>
+        <td>{{ s.suggested_purchase }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %} 

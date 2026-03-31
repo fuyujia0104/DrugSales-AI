@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ '编辑' if action == 'edit' else '添加' }}销售记录 - 药品销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-{{ 'edit' if action == 'edit' else 'plus' }}"></i>
+                    {{ '编辑' if action == 'edit' else '添加' }}销售记录
+                </h4>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="purchase_time" class="form-label">购药时间 *</label>
+                            <input type="date" class="form-control" id="purchase_time" name="purchase_time" 
+                                   value="{{ sales.purchase_time.strftime('%Y-%m-%d') if sales and sales.purchase_time else '' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="social_security" class="form-label">社保卡号 *</label>
+                            <input type="text" class="form-control" id="social_security" name="social_security" 
+                                   value="{{ sales.social_security if sales else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="product_code" class="form-label">商品编码</label>
+                            <input type="text" class="form-control" id="product_code" name="product_code" 
+                                   value="{{ sales.product_code if sales else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="product_name" class="form-label">商品名称 *</label>
+                            <input type="text" class="form-control" id="product_name" name="product_name" 
+                                   value="{{ sales.product_name if sales else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="quantity" class="form-label">数量</label>
+                            <input type="number" step="0.01" class="form-control" id="quantity" name="quantity" 
+                                   value="{{ sales.quantity if sales else '0' }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="amount_receivable" class="form-label">应收金额</label>
+                            <input type="number" step="0.01" class="form-control" id="amount_receivable" name="amount_receivable" 
+                                   value="{{ sales.amount_receivable if sales else '0' }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="amount_received" class="form-label">实收金额</label>
+                            <input type="number" step="0.01" class="form-control" id="amount_received" name="amount_received" 
+                                   value="{{ sales.amount_received if sales else '0' }}">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('sales') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {{ '更新' if action == 'edit' else '保存' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

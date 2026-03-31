@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'add' %}添加药品{% else %}编辑药品{% endif %} - 药品管理{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white fs-5">
+        {% if action == 'add' %}添加药品{% else %}编辑药品{% endif %}
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info mb-4" role="alert" style="font-size: 1.1rem;">
+          您正在进行<strong>{% if action == 'add' %}添加药品{% else %}编辑药品{% endif %}</strong>操作，请填写完整药品信息。
+        </div>
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">药品名称</label>
+              <input type="text" class="form-control" name="name" required value="{{ drug.name if drug else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">类别</label>
+              <input type="text" class="form-control" name="category" value="{{ drug.category if drug else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">规格</label>
+              <input type="text" class="form-control" name="specification" value="{{ drug.specification if drug else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">生产厂家</label>
+              <input type="text" class="form-control" name="manufacturer" value="{{ drug.manufacturer if drug else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">批号</label>
+              <input type="text" class="form-control" name="batch_number" value="{{ drug.batch_number if drug else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">有效期</label>
+              <input type="date" class="form-control" name="expiry_date" value="{{ drug.expiry_date if drug and drug.expiry_date else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">生产日期</label>
+              <input type="date" class="form-control" name="production_date" value="{{ drug.production_date if drug and drug.production_date else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">保质期（月）</label>
+              <input type="number" class="form-control" name="shelf_life_months" min="0" value="{{ drug.shelf_life_months if drug and drug.shelf_life_months is not none else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">库存</label>
+              <input type="number" class="form-control" name="stock" min="0" value="{{ drug.stock if drug else 0 }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">库存预警阈值</label>
+              <input type="number" class="form-control" name="min_stock" min="0" value="{{ drug.min_stock if drug else 0 }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">进货单价（元）</label>
+              <input type="number" class="form-control" name="purchase_price" min="0" step="0.01" value="{{ drug.purchase_price if drug and drug.purchase_price is not none else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">说明书</label>
+              <textarea class="form-control" name="description" rows="3">{{ drug.description if drug else '' }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <button type="submit" class="btn btn-success px-4">保存</button>
+            <a href="{{ url_for('drugs.drugs') }}" class="btn btn-secondary">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} 

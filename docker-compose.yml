@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # Flask应用服务
+  flask-app:
+    build: .
+    container_name: drug-management-flask
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - DATABASE_URL=mysql+pymysql://root:028348@mysql:3306/hospital_sales
+      - QWEN_MODEL_PATH=/app/models/Qwen-1_8B-Chat
+      - QWEN_DEVICE=cpu
+    volumes:
+      - .:/app
+      - model_cache:/app/models
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - drug-network
+
+  # FastAPI应用服务
+  fastapi-app:
+    build: .
+    container_name: drug-management-fastapi
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=mysql+pymysql://root:028348@mysql:3306/hospital_sales
+      - QWEN_MODEL_PATH=/app/models/Qwen-1_8B-Chat
+      - QWEN_DEVICE=cpu
+    volumes:
+      - .:/app
+      - model_cache:/app/models
+    depends_on:
+      - mysql
+      - redis
+    command: uvicorn api:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - drug-network
+
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: drug-management-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 028348
+      MYSQL_DATABASE: hospital_sales
+      MYSQL_USER: drug_admin
+      MYSQL_PASSWORD: drug_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - drug-network
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    container_name: drug-management-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - drug-network
+
+  # Nginx反向代理
+  nginx:
+    image: nginx:alpine
+    container_name: drug-management-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./static:/app/static:ro
+    depends_on:
+      - flask-app
+      - fastapi-app
+    networks:
+      - drug-network
+
+volumes:
+  mysql_data:
+  redis_data:
+  model_cache:
+
+networks:
+  drug-network:
+    driver: bridge
